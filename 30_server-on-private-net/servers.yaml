@@ -13,9 +13,9 @@ spec:
     auth:
         publicKey: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIP6CPvNHHeF8rHScC7vrq7HMqTPQJcl08atMSqHk/gSy For marmot VMs"
     networkInterface:
-        - networkname: pri-net-bastion
-        - networkname: pri-net-web
-        - networkname: pri-net-db
+        - networkname: bastion
+        - networkname: net-web
+        - networkname: net-db
 ---
 apiVersion: v1
 kind: Server
@@ -32,7 +32,7 @@ spec:
     auth:
         publicKey: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIP6CPvNHHeF8rHScC7vrq7HMqTPQJcl08atMSqHk/gSy For marmot VMs"
     networkInterface:
-        - networkname: pri-net-db
+        - networkname: net-db
 ---
 apiVersion: v1
 kind: Server
@@ -49,7 +49,7 @@ spec:
     auth:
         publicKey: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIP6CPvNHHeF8rHScC7vrq7HMqTPQJcl08atMSqHk/gSy For marmot VMs"
     networkInterface:
-        - networkname: pri-net-db
+        - networkname: net-db
     storage:
         - metadata:
             name: db-store-01
@@ -81,8 +81,8 @@ spec:
     auth:
         publicKey: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIP6CPvNHHeF8rHScC7vrq7HMqTPQJcl08atMSqHk/gSy For marmot VMs"
     networkInterface:
-        - networkname: pri-net-web
-        - networkname: pri-net-db
+        - networkname: net-web
+        - networkname: net-db
 ---
 apiVersion: v1
 kind: Server
@@ -99,8 +99,8 @@ spec:
     auth:
         publicKey: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIP6CPvNHHeF8rHScC7vrq7HMqTPQJcl08atMSqHk/gSy For marmot VMs"
     networkInterface:
-        - networkname: pri-net-web
-        - networkname: pri-net-db
+        - networkname: net-web
+        - networkname: net-db
 ---
 apiVersion: v1
 kind: Server
@@ -117,5 +117,5 @@ spec:
     auth:
         publicKey: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIP6CPvNHHeF8rHScC7vrq7HMqTPQJcl08atMSqHk/gSy For marmot VMs"
     networkInterface:
-        - networkname: pri-net-web
-        - networkname: pri-net-db
+        - networkname: net-web
+        - networkname: net-db

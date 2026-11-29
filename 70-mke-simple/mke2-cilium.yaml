@@ -4,7 +4,7 @@ metadata:
     name: mke2
     comment: 検証用K8sクラスタ
 spec:
-    version: "1.36"
+    version: "1.37"
     nodes: 3
     nodeSpec:
         cpu: 2

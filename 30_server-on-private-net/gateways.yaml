@@ -7,11 +7,12 @@ metadata:
         case: 30
         role: web
 spec:
-    bindPublicIpAddress: 192.168.1.180
+    #bindPublicIpAddress: 192.168.1.180
+    bindPublicIpAddress: 10.1.0.180
     routes:
     - to: default
-      via: 192.168.1.1
-    internalVirtualNetwork: pri-net-web
+      via: 10.1.0.1
+    internalVirtualNetwork: net-web
     listeners:
         - name: web-http
           protocol: HTTP
@@ -35,9 +36,10 @@ metadata:
         case: 30
         role: gateway
 spec:
-    bindPublicIpAddress: 192.168.1.181      # パブリック側のIPアドレスでアクセスを許可
+    #bindPublicIpAddress: 192.168.1.181      # パブリック側のIPアドレスでアクセスを許可
+    bindPublicIpAddress: 10.1.0.181         # パブリック側のIPアドレスでアクセスを許可
     internalServerName: srv30-bastion       # サーバーの名前
-    internalVirtualNetwork: pri-net-bastion # 内部側の仮想ネットワーク
+    internalVirtualNetwork: bastion         # 内部側の仮想ネットワーク
     remoteCIDR: 0.0.0.0/0                   # 接続を許すリモートのIPアドレス
     serverPorts:                            # リクエストを転送するポート番号のリストを以下に記述する
         - ssh                               # sshとhttpの通信を許可、それ以外は禁止    
