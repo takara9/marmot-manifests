@@ -1,0 +1,116 @@
+# ACME (DNS-01) で Let's Encrypt からTLS証明書を取得し、nginx用のパスへ配置する
+- name: ACME用のシークレット(MyDNS.JP認証情報・アカウントメール)を読み込み
+  ansible.builtin.include_vars:
+    file: "{{ playbook_dir }}/vars/acme-secret.yaml"
+  no_log: true
+
+- name: ACME必須パラメータの確認
+  ansible.builtin.assert:
+    that:
+      - acme_domain | length > 0
+      - acme_account_email | default('') | length > 0
+      - mydns_master_id | default('') | length > 0
+      - mydns_master_password | default('') | length > 0
+    fail_msg: "acme_domain(hosts) と acme_account_email / mydns_master_id / mydns_master_password(vars/acme-secret.yaml) を設定してください"
+
+- name: ACME用パッケージのインストール
+  ansible.builtin.dnf:
+    name: python3-cryptography
+    state: present
+
+- name: ディレクトリの作成
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: root
+    group: root
+    mode: '0700'
+  loop:
+    - "{{ acme_dir }}"
+    - "{{ nginx_cert_dir }}"
+
+- name: ACMEアカウント鍵の作成
+  community.crypto.openssl_privatekey:
+    path: "{{ acme_dir }}/account.key"
+    type: RSA
+    size: 4096
+    mode: '0600'
+
+- name: サーバー証明書の秘密鍵の作成
+  community.crypto.openssl_privatekey:
+    path: "{{ nginx_cert_dir }}/{{ cert_basename }}.key"
+    type: RSA
+    size: 2048
+    mode: '0600'
+  notify: Reload nginx
+
+- name: CSRの作成
+  community.crypto.openssl_csr:
+    path: "{{ acme_dir }}/{{ cert_basename }}.csr"
+    privatekey_path: "{{ nginx_cert_dir }}/{{ cert_basename }}.key"
+    common_name: "{{ acme_domain }}"
+    subject_alt_name: "DNS:{{ acme_domain }}"
+
+- name: ACMEチャレンジの開始(証明書が有効期間内なら何もしない)
+  community.crypto.acme_certificate:
+    acme_directory: "{{ acme_directory }}"
+    acme_version: 2
+    account_key_src: "{{ acme_dir }}/account.key"
+    account_email: "{{ acme_account_email }}"
+    terms_agreed: true
+    challenge: dns-01
+    csr: "{{ acme_dir }}/{{ cert_basename }}.csr"
+    fullchain_dest: "{{ nginx_cert_dir }}/{{ cert_basename }}.crt"
+    remaining_days: "{{ acme_remaining_days }}"
+  register: acme_challenge
+
+- name: DNS-01 TXTレコードを MyDNS.JP に登録し、証明書を取得
+  when: acme_challenge is changed and acme_challenge.challenge_data is defined and acme_domain in acme_challenge.challenge_data
+  block:
+    - name: TXTレコード(_acme-challenge)を登録
+      ansible.builtin.uri:
+        url: "{{ mydns_directedit_url }}"
+        method: POST
+        url_username: "{{ mydns_master_id }}"
+        url_password: "{{ mydns_master_password }}"
+        force_basic_auth: true
+        body_format: form-urlencoded
+        body:
+          EDIT_CMD: REGIST
+          CERTBOT_DOMAIN: "{{ acme_domain }}"
+          CERTBOT_VALIDATION: "{{ acme_challenge.challenge_data[acme_domain]['dns-01'].resource_value }}"
+        status_code: 200
+      no_log: true
+
+    - name: DNSへの反映を待機
+      ansible.builtin.pause:
+        seconds: "{{ acme_dns_wait_seconds }}"
+
+    - name: ACMEチャレンジの検証と証明書の取得
+      community.crypto.acme_certificate:
+        acme_directory: "{{ acme_directory }}"
+        acme_version: 2
+        account_key_src: "{{ acme_dir }}/account.key"
+        account_email: "{{ acme_account_email }}"
+        terms_agreed: true
+        challenge: dns-01
+        csr: "{{ acme_dir }}/{{ cert_basename }}.csr"
+        fullchain_dest: "{{ nginx_cert_dir }}/{{ cert_basename }}.crt"
+        data: "{{ acme_challenge }}"
+      notify: Reload nginx
+
+  always:
+    - name: TXTレコードを削除
+      ansible.builtin.uri:
+        url: "{{ mydns_directedit_url }}"
+        method: POST
+        url_username: "{{ mydns_master_id }}"
+        url_password: "{{ mydns_master_password }}"
+        force_basic_auth: true
+        body_format: form-urlencoded
+        body:
+          EDIT_CMD: DELETE
+          CERTBOT_DOMAIN: "{{ acme_domain }}"
+          CERTBOT_VALIDATION: "{{ acme_challenge.challenge_data[acme_domain]['dns-01'].resource_value }}"
+        status_code: 200
+      no_log: true

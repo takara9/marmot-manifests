@@ -1,0 +1,12 @@
+# true にすると TLS証明書を Let's Encrypt から ACME (DNS-01 / MyDNS.JP) で取得する
+acme_enabled: false
+# 取得するサーバー証明書のドメイン名(acme_enabled: true のとき必須)
+acme_domain: ""
+# 動作確認は staging を使い、成功したら本番 (https://acme-v02.api.letsencrypt.org/directory) に切り替える
+acme_directory: https://acme-staging-v02.api.letsencrypt.org/directory
+# 残り有効日数がこの日数以下になったら再取得する
+acme_remaining_days: 30
+# TXTレコード登録後、DNSへ反映されるまでの待ち時間(秒)
+acme_dns_wait_seconds: 60
+acme_dir: /etc/nginx/acme
+mydns_directedit_url: https://www.mydns.jp/directedit.html

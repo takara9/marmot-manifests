@@ -30,9 +30,9 @@
 4. DHCP クライアント起動（5分）
 
 実行対象:
-1. `01-simple-server`
-2. `02-accessible-server`
-3. `03-server-as-dhcp-client`
+1. `01_air-gapped_server`
+2. `02_host-bridge_server`
+3. `03_server-as-dhcp-client`
 
 初級版のゴール:
 - `mactl create/get/console/del` を一通り実行できる
@@ -52,16 +52,16 @@
 6. Ansible 自動構築（10分）
 
 実行対象:
-1. `30-server-on-private-net`
+1. `30_server-on-private-net`
 2. `31-server-in-air-gapped`
 3. `32-private-network-server`
 4. `04-connect-via-openvpn`
 5. `05-private-cluster-network-server`
-6. `06-application-loadbalancer`
-7. `07-network-loadbalancer`
-8. `11-ssh-login-with-key` または `12-ssh-login-with-github-key`
-9. `20-save-machine-image` と `21-image-export-import`
-10. `41-volume-attach`（必要に応じて `42/43/44` を追加）
+6. `06_application-loadbalancer`
+7. `07_network-loadbalancer`
+8. `11_ssh-login-with-key` または `12_ssh-login-with-github-key`
+9. `20_save-machine-image` と `21_image-export-import`
+10. `41_volume-attach`（必要に応じて `42/43/44` を追加）
 11. `50-setup-ansible`（余力があれば `51/52/53/54/55`）
 
 実践版のゴール:
@@ -110,10 +110,10 @@ mactl del -f <manifest.yaml>
 
 ## 2. 最初のサーバーを起動する（default ネットワーク）
 
-対象ディレクトリ: `01-simple-server`
+対象ディレクトリ: `01_air-gapped_server`
 
 ```console
-cd 01-simple-server
+cd 01_air-gapped_server
 mactl create -f server-01.yaml
 mactl get srv
 ```
@@ -137,12 +137,12 @@ mactl del srv server-01
 
 ## 3. 外部から SSH できるサーバーを作る
 
-対象ディレクトリ: `02-accessible-server`
+対象ディレクトリ: `02_host-bridge_server`
 
 `host-bridge` 上に固定 IP を持つサーバーを作成します。
 
 ```console
-cd ../02-accessible-server
+cd ../02_host-bridge_server
 mactl create -f server-20.yaml
 mactl get srv
 ```
@@ -160,10 +160,10 @@ ssh ubuntu@<server-20 の IP>
 
 ## 4. DHCP クライアントとして起動する
 
-対象ディレクトリ: `03-server-as-dhcp-client`
+対象ディレクトリ: `03_server-as-dhcp-client`
 
 ```console
-cd ../03-server-as-dhcp-client
+cd ../03_server-as-dhcp-client
 mactl create -f server-dhcp4.yaml
 mactl get srv
 ```
@@ -177,10 +177,10 @@ mactl get srv
 
 ### 5-1. private net 上に閉じたサーバー
 
-対象ディレクトリ: `30-server-on-private-net`
+対象ディレクトリ: `30_server-on-private-net`
 
 ```console
-cd ../30-server-on-private-net
+cd ../30_server-on-private-net
 mactl create -f private-net.yaml
 mactl create -f server1.yaml
 mactl get net
@@ -265,10 +265,10 @@ mactl del -f all.yaml
 
 ### 8-1. ALB
 
-対象ディレクトリ: `06-application-loadbalancer`
+対象ディレクトリ: `06_application-loadbalancer`
 
 ```console
-cd ../06-application-loadbalancer
+cd ../06_application-loadbalancer
 mactl create -f app-net.yaml
 mactl create -f webs.yaml
 mactl create -f ApplicationLoadbalancer.yaml
@@ -277,10 +277,10 @@ mactl get alb
 
 ### 8-2. NLB
 
-対象ディレクトリ: `07-network-loadbalancer`
+対象ディレクトリ: `07_network-loadbalancer`
 
 ```console
-cd ../07-network-loadbalancer
+cd ../07_network-loadbalancer
 mactl create -f nlb-net.yaml
 mactl create -f webs.yaml
 mactl create -f NetworkLoadbalancer.yaml
@@ -295,16 +295,16 @@ mactl create -f NetworkLoadbalancer.yaml
 
 ### 9-1. root パスワード変更（非推奨）
 
-対象: `10-change-user-password`
+対象: `10_change-user-password`
 
 `rootPassword` を設定できますが、README にある通り運用では非推奨です。
 
 ### 9-2. ローカル鍵を使う
 
-対象: `11-ssh-login-with-key`
+対象: `11_ssh-login-with-key`
 
 ```console
-cd ../11-ssh-login-with-key
+cd ../11_ssh-login-with-key
 ssh-keygen -t ed25519 -f ./vmkey -C "For marmot VMs" -N ""
 mactl create -f server-91.yaml
 ssh ubuntu@<IP> -i vmkey
@@ -312,7 +312,7 @@ ssh ubuntu@<IP> -i vmkey
 
 ### 9-3. GitHub 公開鍵を使う
 
-対象: `12-ssh-login-with-github-key`
+対象: `12_ssh-login-with-github-key`
 
 `spec.auth.url: https://github.com/<username>.keys` を使って公開鍵配布できます。
 
@@ -321,7 +321,7 @@ ssh ubuntu@<IP> -i vmkey
 
 ### 10-1. 稼働中サーバーからイメージ作成
 
-対象: `20-save-machine-image`
+対象: `20_save-machine-image`
 
 ```console
 mactl server list
@@ -331,7 +331,7 @@ mactl get img
 
 ### 10-2. エクスポート / インポート
 
-対象: `21-image-export-import`
+対象: `21_image-export-import`
 
 ```console
 mactl image export <IMAGE-NAME>
@@ -341,10 +341,10 @@ mactl image list
 
 ### 10-3. クラウドイメージをロード
 
-対象: `22-import-cloud-image`
+対象: `22_import-cloud-image`
 
 ```console
-cd ../22-import-cloud-image
+cd ../22_import-cloud-image
 mactl create -f image-alpine3.23.yaml
 mactl get img alpine3
 mactl create -f server-alpine.yaml
@@ -353,10 +353,10 @@ mactl create -f server-alpine.yaml
 
 ## 11. サーバースペック変更の注意点
 
-対象ディレクトリ: `08-update-server-spec`
+対象ディレクトリ: `08_update-server-spec`
 
 ```console
-cd ../08-update-server-spec
+cd ../08_update-server-spec
 mactl create -f server-1-cpu-x1.yaml
 mactl apply -f server-1-cpu-x2.yaml
 mactl apply -f server-1-mem-x2.yaml
@@ -372,16 +372,16 @@ mactl apply -f server-1-mem-x2.yaml
 
 ### 12-1. ブートボリューム拡張
 
-対象: `40-expand-boot-volume`
+対象: `40_expand-boot-volume`
 
 `bootVolume.spec.size` と `type: qcow2` を設定して拡張します。
 
 ### 12-2. 永続ボリュームを別管理
 
-対象: `41-volume-attach`
+対象: `41_volume-attach`
 
 ```console
-cd ../41-volume-attach
+cd ../41_volume-attach
 mactl create -f volume-1.yaml
 mactl create -f server-108.yaml
 mactl get vol
@@ -389,17 +389,17 @@ mactl get vol
 
 ### 12-3. サーバー作成時にボリューム同時作成
 
-対象: `42-volume-create-when-creating-server`
+対象: `42_volume-create-when-creating-server`
 
 ```console
-cd ../42-volume-create-when-creating-server
+cd ../42_volume-create-when-creating-server
 mactl create -f server-42.yaml
 mactl get vol
 ```
 
 ### 12-4. LVM / iSCSI
 
-対象: `43-lvm-volume`, `44-iscsi-vol`
+対象: `43_lvm-volume`, `44_iscsi-vol`
 
 LVM ボリュームや iSCSI オプション付きボリュームの作成とアタッチ例があります。
 
@@ -416,16 +416,16 @@ LVM ボリュームや iSCSI オプション付きボリュームの作成とア
 
 ### 13-2. Docker 構築
 
-対象: `51-ansible-docker`
+対象: `51_ansible-docker`
 
 ```console
-cd ../51-ansible-docker
+cd ../51_ansible-docker
 mactl create -f server-110.yaml
 ```
 
 ### 13-3. Kubernetes クラスタ構築
 
-対象: `52-ansible-kubernetes`
+対象: `52_ansible-kubernetes`
 
 流れ:
 - `cluster-net.yaml` でネットワーク作成
@@ -435,7 +435,7 @@ mactl create -f server-110.yaml
 
 ### 13-4. アプリ構築例
 
-対象: `53-ansible-dify`, `54-ansible-webserver`, `55-ansible-app-server-php`
+対象: `53_ansible-dify`, `54_ansible-webserver`, `55_ansible-app-server-php`
 
 - Dify: docker-compose ベース構築
 - Web: Nginx 自動構築
@@ -464,24 +464,24 @@ mactl del -f <manifest.yaml>
 
 ### 初級版（30分）
 
-1. `01-simple-server`
-2. `02-accessible-server`
-3. `03-server-as-dhcp-client`
+1. `01_air-gapped_server`
+2. `02_host-bridge_server`
+3. `03_server-as-dhcp-client`
 
 ### 実践版（2時間）
 
-1. `30-server-on-private-net`
+1. `30_server-on-private-net`
 2. `32-private-network-server`
 3. `04-connect-via-openvpn`
-4. `06-application-loadbalancer`
-5. `41-volume-attach`
+4. `06_application-loadbalancer`
+5. `41_volume-attach`
 6. `50-setup-ansible`
 
 補強トピック（任意）:
 - `05-private-cluster-network-server`
-- `07-network-loadbalancer`
-- `20-save-machine-image`, `21-image-export-import`, `22-import-cloud-image`
-- `51-ansible-docker`, `52-ansible-kubernetes`, `53-ansible-dify`
+- `07_network-loadbalancer`
+- `20_save-machine-image`, `21_image-export-import`, `22_import-cloud-image`
+- `51_ansible-docker`, `52_ansible-kubernetes`, `53_ansible-dify`
 
 
 ## 16. つまずきやすいポイント

@@ -172,12 +172,12 @@
 
 ## サンプル別の対応先
 
-- サーバー基本: `01-simple-server`
-- ネットワーク: `04-connect-via-openvpn`, `30-server-on-private-net`, `32-private-network-server`
-- ロードバランサー: `06-application-loadbalancer`, `07-network-loadbalancer`
-- イメージ: `20-save-machine-image`, `21-image-export-import`, `22-import-cloud-image`
-- ボリューム: `41-volume-attach`, `42-volume-create-when-creating-server`, `43-lvm-volume`, `44-iscsi-vol`
-- Ansible: `50-setup-ansible`, `51-ansible-docker`
+- サーバー基本: `01_air-gapped_server`
+- ネットワーク: `04-connect-via-openvpn`, `30_server-on-private-net`, `32-private-network-server`
+- ロードバランサー: `06_application-loadbalancer`, `07_network-loadbalancer`
+- イメージ: `20_save-machine-image`, `21_image-export-import`, `22_import-cloud-image`
+- ボリューム: `41_volume-attach`, `42_volume-create-when-creating-server`, `43_lvm-volume`, `44_iscsi-vol`
+- Ansible: `50-setup-ansible`, `51_ansible-docker`
 
 ## 補足
 
