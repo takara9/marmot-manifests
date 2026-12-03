@@ -6,4 +6,4 @@ metadata:
       case: 46
 spec:
     size: 2
-    storageClass: low-class
+    storageClass: hdd
