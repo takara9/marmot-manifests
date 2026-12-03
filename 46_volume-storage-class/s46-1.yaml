@@ -1,0 +1,30 @@
+apiVersion: v1
+kind: Server
+metadata:
+  name: s46-1
+  comment: 事前定義済のボリュームを名前で指定する例
+  labels:
+      case: 46
+spec:
+    cpu: 2
+    memory: 2048
+    mmImage: ubuntu24.04
+    auth:
+        url: https://github.com/takara9.keys
+        users:
+         - ubuntu
+    networkInterface:
+        - networkname: host-bridge
+    storage:
+        - metadata:
+            name: vol-std
+        - metadata:
+            name: vol-hc
+        - metadata:
+            name: vol-lc
+        - metadata:
+            name: vol-qcow2
+        - metadata:
+            name: vol-ceph
+        - metadata:
+            name: vol-iscsi

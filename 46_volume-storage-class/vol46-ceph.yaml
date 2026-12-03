@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Volume
+metadata:
+  name: vol-ceph
+  labels:
+      case: 46
+spec:
+    type: ceph
+    storageClass: ssd
+    size: 2
+    persistent: true
+
