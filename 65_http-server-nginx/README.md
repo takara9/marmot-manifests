@@ -91,6 +91,16 @@ CA が発行した証明書をクライアントが検証するには、その C
 $ curl --cacert ca.crt https://web1.labo.local/
 ```
 
+### 有効期間の表示
+
+[playbook/cert-info.yaml](playbook/cert-info.yaml) は、nginx が実際に配信している証明書のサブジェクト、発行者、有効期間、残り日数を表示します。サーバーを変更しません。
+
+```console
+$ ansible-playbook -i playbook/hosts.yaml playbook/cert-info.yaml
+```
+
+残り日数が `tls_warn_days`（既定 30）以下の場合は、期限が近いことを表示します。`nginx_server_name` を変更している場合は、`-e tls_check_servername=<サーバー名>` を指定してください。
+
 ## 削除
 
 構成に使用したファイルを指定して削除、または、サーバー名を指定して削除ができます。

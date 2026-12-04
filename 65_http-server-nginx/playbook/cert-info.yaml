@@ -1,0 +1,50 @@
+- name: show TLS certificate validity
+  hosts: all
+  become: false
+  gather_facts: false
+  vars:
+    # nginx が実際に配信している証明書を、サーバー上から確認する
+    tls_check_host: localhost
+    tls_check_port: 443
+    tls_check_servername: web1.labo.local
+    # 残り日数がこの値以下なら警告する
+    tls_warn_days: 30
+  tasks:
+    - name: Fetch the certificate served by nginx
+      ansible.builtin.shell: |
+        set -o pipefail
+        openssl s_client -connect {{ tls_check_host }}:{{ tls_check_port }} \
+          -servername {{ tls_check_servername }} </dev/null 2>/dev/null \
+          | openssl x509 -noout -subject -issuer -startdate -enddate
+      args:
+        executable: /bin/bash
+      register: tls_raw
+      changed_when: false
+
+    - name: Parse the certificate dates
+      ansible.builtin.set_fact:
+        tls_info: "{{ dict(tls_raw.stdout_lines | map('split', '=', 1) | map('list')) }}"
+
+    - name: Calculate the remaining days
+      ansible.builtin.command:
+        argv:
+          - bash
+          - -c
+          - echo $(( ( $(date -d "$1" +%s) - $(date +%s) ) / 86400 ))
+          - _
+          - "{{ tls_info.notAfter }}"
+      register: tls_days
+      changed_when: false
+
+    - name: Show the certificate validity
+      ansible.builtin.debug:
+        msg:
+          - "サーバー: {{ inventory_hostname }} ({{ tls_check_servername }}:{{ tls_check_port }})"
+          - "サブジェクト: {{ tls_info.subject | trim }}"
+          - "発行者: {{ tls_info.issuer | trim }}"
+          - "有効期間の開始: {{ tls_info.notBefore }}"
+          - "有効期間の終了: {{ tls_info.notAfter }}"
+          - >-
+            {{ '期限切れです' if (tls_days.stdout | int) < 0
+               else '残り ' ~ (tls_days.stdout | int) ~ ' 日'
+                    ~ (' (期限が近づいています)' if (tls_days.stdout | int) <= (tls_warn_days | int) else '') }}
