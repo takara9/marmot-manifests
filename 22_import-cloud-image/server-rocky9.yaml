@@ -11,7 +11,8 @@ spec:
     memory: 1024
     mmImage: rocky9
     auth:
-        publicKey: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIP6CPvNHHeF8rHScC7vrq7HMqTPQJcl08atMSqHk/gSy For marmot VMs"
+        url: https://github.com/takara9.keys
+        #publicKey: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIP6CPvNHHeF8rHScC7vrq7HMqTPQJcl08atMSqHk/gSy For marmot VMs"
         users:
          - rocky
     networkInterface:

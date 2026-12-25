@@ -15,7 +15,7 @@ $TTL 3600
 {% endfor %}
 
 {% for r in dns_a_records %}
-{{ r.name }}    IN  A   {{ r.ip }}{% if r.comment is defined %}   ; {{ r.comment }}{% endif %}
+{{ r.name }}    IN  A   {{ dns_domain_primaries[item] if (r.name == 'ns1' and item in dns_domain_primaries) else r.ip }}{% if r.comment is defined %}   ; {{ r.comment }}{% endif %}
 
 {% endfor %}
 

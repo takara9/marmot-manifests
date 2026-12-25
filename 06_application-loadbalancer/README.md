@@ -29,13 +29,13 @@ $ mactl get net
 
 プライベートネットワークに接続するサーバーを起動する。
 ```console
-$ mactl create -f web-org.yaml
+$ mactl create -f web-tmp.yaml
 $ mactl get srv
 ```
 
 ### 3. イメージを作成
 ```console
-$ mactl describe server web-org
+$ mactl describe server web-tmp
 $ mactl server createimage <ID> webserver1
 $ mactl get image
 ```

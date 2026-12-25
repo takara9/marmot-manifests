@@ -30,7 +30,7 @@ options {
 {% else %}
     allow-transfer { none; };
     notify no;
-    allow-notify { {{ dns_primary_ip }}; };
+    allow-notify { {% for a in dns_all_primaries %}{{ a }}; {% endfor %}};
 {% endif %}
 
     forwarders { {% for f in dns_forwarders %}{{ f }}; {% endfor %}};
@@ -46,9 +46,11 @@ server {{ dns_secondary_ips[0] }} {
     keys { {{ dns_tsig_key_name }}; };
 };
 {% else %}
-server {{ dns_primary_ip }} {
+{% for a in dns_all_primaries %}
+server {{ a }} {
     keys { {{ dns_tsig_key_name }}; };
 };
+{% endfor %}
 {% endif %}
 
 statistics-channels {

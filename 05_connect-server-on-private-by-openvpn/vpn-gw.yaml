@@ -7,7 +7,7 @@ spec:
     bindPublicIpAddress: 10.1.0.199 # VPN-GWのエンドポイント
     routes:
     - to: default
-      via: 10.10.0.1 
+      via: 10.1.0.1 
     internalVirtualNetwork: net-admin # 内部側の仮想ネットワーク
     remoteCIDRs:                      # アクセスを受け付けるアドレス
       - 0.0.0.0/0                 

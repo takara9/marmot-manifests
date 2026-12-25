@@ -1,0 +1,10 @@
+# lab.internal 専用の BIND9 プライマリ (ns1.lab.internal)。labo.local と逆引きゾーンは ns1 (192.168.1.9) が持つ。
+# ns1 (hosts-primary.yaml) と同じ playbook/files/xfr.key を使うこと。
+all:
+  hosts:
+    ns1-lab:
+      ansible_host: 192.168.1.71
+      ansible_user: ubuntu
+      ansible_ssh_private_key_file: ~/.ssh/id_ed25519
+      ansible_python_interpreter: /usr/bin/python3
+      dns_role: primary

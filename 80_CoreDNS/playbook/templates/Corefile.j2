@@ -31,7 +31,7 @@
 {{ z }}:53 {
     import common
     secondary {
-        transfer from {{ dns_primary_ip }}
+        transfer from {{ dns_zone_primaries.get(z, dns_primary_ip) }}
     }
 }
 

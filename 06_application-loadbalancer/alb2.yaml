@@ -1,0 +1,25 @@
+apiVersion: v1
+kind: ApplicationLoadBalancer
+metadata:
+    name: alb2
+spec:
+    #bindPublicIpAddress: 192.168.1.75
+    bindPublicIpAddress: 10.1.0.75
+    routes:
+    - to: default
+      via: 10.1.0.1
+      #via: 192.168.1.1
+    internalVirtualNetwork: app-net
+    listeners:
+        - name: web-http
+          protocol: HTTP
+          vipPort: 80
+          backendPort: 3000
+          backendSelector:
+              matchLabels:
+                  app: web3
+          loadBalancingAlgorithm: roundrobin
+          healthCheck:
+              enabled: false
+          sessionPersistence:
+              enabled: true

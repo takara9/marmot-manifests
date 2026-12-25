@@ -43,7 +43,7 @@
     dns_ip_secondary_ips:
       - 192.168.1.245
     # レコードを変更したらシリアルを増やす（YYYYMMDDNN）。ns2/ns3 への反映に必要。
-    dns_zone_serial: 2026111901
+    dns_zone_serial: 2026120801
     dns_reverse_zones:
       - { zone: 1.168.192.in-addr.arpa, prefix: 192.168.1 }
       - { zone: 0.1.10.in-addr.arpa, prefix: 10.1.0 }
@@ -64,6 +64,14 @@
     dns_max_cache_size: 256m
     dns_enable_exporter: true
     dns_is_primary: "{{ (dns_role | default('secondary')) == 'primary' }}"
+    # この primary が持つ順引きゾーン。dns_domain_primaries に無いドメインは dns_primary_ip のサーバーが持つ
+    dns_local_domains: >-
+      {{ (dns_domains | difference(dns_domain_primaries.keys() | list) if ansible_host == dns_primary_ip else [])
+         + (dns_domain_primaries | dict2items | selectattr('value', 'eq', ansible_host) | map(attribute='key') | list) }}
+    # 逆引きゾーンは dns_primary_ip のサーバーが持つ
+    dns_local_reverse_zones: "{{ dns_reverse_zones if (dns_is_primary | bool and ansible_host == dns_primary_ip) else [] }}"
+    # TSIG 鍵で認証する転送元の全 primary
+    dns_all_primaries: "{{ ([dns_primary_ip] + (dns_domain_primaries.values() | list)) | unique }}"
     dns_tsig_key_name: xfr-key
     dns_tsig_secret: "{{ lookup('file', playbook_dir ~ '/files/xfr.key') | trim }}"
     bind_conf_dir: /etc/bind
@@ -149,7 +157,7 @@
         group: bind
         mode: '0644'
         validate: "/usr/bin/named-checkzone {{ item }} %s"
-      loop: "{{ dns_domains }}"
+      loop: "{{ dns_local_domains }}"
       when: dns_is_primary | bool
       register: cfg_forward
 
@@ -161,7 +169,7 @@
         group: bind
         mode: '0644'
         validate: "/usr/bin/named-checkzone {{ item.zone }} %s"
-      loop: "{{ dns_reverse_zones }}"
+      loop: "{{ dns_local_reverse_zones }}"
       when: dns_is_primary | bool
       register: cfg_reverse
 
@@ -170,7 +178,7 @@
       ansible.builtin.file:
         path: "{{ bind_zone_dir }}/db.{{ item }}.jnl"
         state: absent
-      loop: "{{ dns_domains + (dns_reverse_zones | map(attribute='zone') | list) }}"
+      loop: "{{ dns_local_domains + (dns_local_reverse_zones | map(attribute='zone') | list) }}"
       when: dns_is_primary | bool
       register: cfg_journal
 
@@ -195,7 +203,7 @@
             enabled: true
 
         - name: Wait for BIND to answer
-          ansible.builtin.command: dig +short @127.0.0.1 {{ dns_ptr_domain }} SOA
+          ansible.builtin.command: dig +short @127.0.0.1 {{ dns_local_domains | first }} SOA
           register: cutover_check
           changed_when: false
           retries: 10
@@ -276,12 +284,13 @@
           retries: 5
           delay: 2
           until: (dns_zone_serial | string) in soa.stdout
-          loop: "{{ dns_domains }}"
+          loop: "{{ dns_local_domains }}"
 
         - name: Verify reverse lookup
           ansible.builtin.command: dig +short -x {{ dns_primary_ip }} @127.0.0.1
           register: ptr
           changed_when: false
+          when: dns_local_reverse_zones | length > 0
           failed_when: ('hmc.' ~ dns_ptr_domain ~ '.') not in ptr.stdout
 
         - name: Verify recursion for external names

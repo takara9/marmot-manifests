@@ -12,7 +12,11 @@
     coredns_conf_dir: /etc/coredns
     dns_domain: labo.local
     dns_primary_ip: 192.168.1.9
-    # ns1 から転送(AXFR)で複製するゾーン
+    # ゾーンごとの転送元。ここに無いゾーンは dns_primary_ip(ns1)から転送する
+    # (79_BindDNS/playbook/vars/zones.yaml の dns_domain_primaries と同期させること)
+    dns_zone_primaries:
+      lab.internal: 192.168.1.71
+    # 転送(AXFR)で複製するゾーン
     dns_secondary_zones:
       - labo.local
       - lab.internal

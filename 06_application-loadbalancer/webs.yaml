@@ -10,7 +10,8 @@ spec:
     memory: 1024
     mmImage: webserver1
     auth:
-        publicKey: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIP6CPvNHHeF8rHScC7vrq7HMqTPQJcl08atMSqHk/gSy For marmot VMs"
+        #publicKey: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIP6CPvNHHeF8rHScC7vrq7HMqTPQJcl08atMSqHk/gSy For marmot VMs"
+        url: https://github.com/takara9.keys
         users:
          - ubuntu
     networkInterface:
@@ -28,7 +29,8 @@ spec:
     memory: 1024
     mmImage: webserver1
     auth:
-        publicKey: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIP6CPvNHHeF8rHScC7vrq7HMqTPQJcl08atMSqHk/gSy For marmot VMs"
+        #publicKey: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIP6CPvNHHeF8rHScC7vrq7HMqTPQJcl08atMSqHk/gSy For marmot VMs"
+        url: https://github.com/takara9.keys
         users:
          - ubuntu
     networkInterface:
@@ -46,7 +48,8 @@ spec:
     memory: 1024
     mmImage: webserver1
     auth:
-        publicKey: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIP6CPvNHHeF8rHScC7vrq7HMqTPQJcl08atMSqHk/gSy For marmot VMs"
+        #publicKey: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIP6CPvNHHeF8rHScC7vrq7HMqTPQJcl08atMSqHk/gSy For marmot VMs"
+        url: https://github.com/takara9.keys
         users:
          - ubuntu
     networkInterface:

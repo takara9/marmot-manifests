@@ -3,8 +3,14 @@ kind: NetworkLoadBalancer
 metadata:
     name: nlb1
 spec:
-    bindPublicIpAddress: 192.168.1.72
-    remoteCIDR: 192.168.0.0/16
+    #bindPublicIpAddress: 192.168.1.72
+    bindPublicIpAddress: 10.1.0.201
+    #remoteCIDR: 192.168.0.0/16
+    remoteCIDR: 0.0.0.0/0
+    routes:
+    - to: default
+      via: 10.1.0.1
+    #  via: 192.168.1.1
     internalVirtualNetwork: nlb-net
     listeners:
         - name: http

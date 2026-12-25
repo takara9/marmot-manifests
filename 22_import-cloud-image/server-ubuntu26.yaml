@@ -11,7 +11,8 @@ spec:
     memory: 1024
     mmImage: ubuntu26.04
     auth:
-        publicKey: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIP6CPvNHHeF8rHScC7vrq7HMqTPQJcl08atMSqHk/gSy For marmot VMs"
+        #publicKey: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIP6CPvNHHeF8rHScC7vrq7HMqTPQJcl08atMSqHk/gSy For marmot VMs"
+        url: https://github.com/takara9.keys # SSH公開鍵の取得先は変更してください。
         users:
          - ubuntu
     networkInterface:

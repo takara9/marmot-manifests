@@ -3,10 +3,12 @@ kind: ApplicationLoadBalancer
 metadata:
     name: alb-web
 spec:
-    bindPublicIpAddress: 192.168.1.70
+    #bindPublicIpAddress: 192.168.1.70
+    bindPublicIpAddress: 10.1.0.70
     routes:
     - to: default
-      via: 192.168.1.1
+      via: 10.1.0.1
+      #via: 192.168.1.1
     internalVirtualNetwork: app-net
     listeners:
         - name: web-http

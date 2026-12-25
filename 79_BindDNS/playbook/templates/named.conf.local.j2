@@ -1,17 +1,25 @@
 // Managed by Ansible
 {% set zones = dns_domains + (dns_reverse_zones | map(attribute='zone') | list) %}
+{% set local_zones = dns_local_domains + (dns_local_reverse_zones | map(attribute='zone') | list) %}
 {% for z in zones %}
-{% if dns_is_primary | bool %}
+{% if not (dns_is_primary | bool) %}
+zone "{{ z }}" {
+    type secondary;
+    primaries { {{ dns_domain_primaries.get(z, dns_primary_ip) }} key {{ dns_tsig_key_name }}; };
+    file "{{ bind_cache_dir }}/db.{{ z }}";
+};
+
+{% elif z in local_zones %}
 zone "{{ z }}" {
     type primary;
     file "{{ bind_zone_dir }}/db.{{ z }}";
 };
 
 {% else %}
+// 別の primary が持つゾーン。そのサーバーへ問い合わせる
 zone "{{ z }}" {
-    type secondary;
-    primaries { {{ dns_primary_ip }} key {{ dns_tsig_key_name }}; };
-    file "{{ bind_cache_dir }}/db.{{ z }}";
+    type static-stub;
+    server-addresses { {{ dns_domain_primaries.get(z, dns_primary_ip) }}; };
 };
 
 {% endif %}

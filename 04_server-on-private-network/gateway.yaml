@@ -3,7 +3,8 @@ kind: Gateway
 metadata:
     name: igw1
 spec:
-    bindPublicIpAddress: 192.168.1.180   # パブリック側のIPアドレスでアクセスを許可
+    #bindPublicIpAddress: 192.168.1.180   # パブリック側のIPアドレスでアクセスを許可
+    bindPublicIpAddress: 10.1.0.200      # パブリック側のIPアドレスでアクセスを許可
     internalServerName: srv04-1          # サーバーの名前
     internalVirtualNetwork: net-private  # 内部側の仮想ネットワーク
     remoteCIDR: 0.0.0.0/0                # 接続を許すリモートのIPアドレス

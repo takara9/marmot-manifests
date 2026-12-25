@@ -12,6 +12,12 @@ dns_domains:
   - labo.local
   - lab.internal
 
+# ドメインごとのプライマリ(ns1.<ドメイン>)の IP。ここに無いドメインは install.yaml の dns_primary_ip(192.168.1.9)が持つ。
+# lab.internal は専用のプライマリ 192.168.1.71 が持つ。labo.local と逆引きゾーンは引き続き 192.168.1.9 が持つ。
+# 192.168.1.9 と 192.168.1.71 は相手のゾーンを static-stub で問い合わせ、ns2/ns3 は各ゾーンを持ち主から転送する。
+dns_domain_primaries:
+  lab.internal: 192.168.1.71
+
 # 逆引き(PTR)と SOA/NS の逆引きゾーンが指すドメイン。1つだけ指定する
 dns_ptr_domain: labo.local
 
